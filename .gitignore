@@ -9,3 +9,9 @@ coverage/
 iso/work/
 config/
 *.iso
+.build/
+cache/
+chroot/
+binary/
+bootstrap/
+source/
