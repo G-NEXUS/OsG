@@ -15,3 +15,6 @@ chroot/
 binary/
 bootstrap/
 source/
+*.contents
+*.packages
+*.headers
