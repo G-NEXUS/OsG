@@ -1,0 +1,6 @@
+{
+  "name": "WinWeb 11 Portable Desktop",
+  "description": "A portable, offline-ready Windows 11-style WebOS built with pure HTML, CSS, and vanilla JavaScript for running directly from a USB flash drive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>G-Nexus Portable Desktop</title>
+    <meta
+      name="description"
+      content="A portable, offline-ready G-Nexus WebOS built with pure HTML, CSS, and vanilla JavaScript for running directly from a USB flash drive."
+    />
+    <meta property="og:title" content="G-Nexus Portable Desktop" />
+    <meta
+      property="og:description"
+      content="A portable, offline-ready G-Nexus WebOS built with pure HTML, CSS, and vanilla JavaScript for running directly from a USB flash drive."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Pure modular CSS (relative paths for direct file:// USB execution) -->
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/desktop.css" />
+    <link rel="stylesheet" href="css/windows.css" />
+    <link rel="stylesheet" href="css/apps.css" />
+    <link rel="stylesheet" href="css/ashley.css" />
+  </head>
+  <body>
+    <main class="os-root" id="os-root">
+      <!-- Wallpaper Backdrop -->
+      <div class="wallpaper-layer" id="wallpaper-layer" aria-hidden="true"></div>
+      <div class="wallpaper-scrim" aria-hidden="true"></div>
+
+      <!-- Desktop Icon Area -->
+      <section class="desktop-area" id="desktop-area" aria-label="Desktop">
+        <div class="desktop-icons-grid" id="desktop-icons-grid"></div>
+      </section>
+
+      <!-- Active Windows Container -->
+      <div class="windows-layer" id="windows-layer"></div>
+
+      <!-- Centered Floating Start Menu -->
+      <aside class="start-menu" id="start-menu" aria-label="Start Menu"></aside>
+
+      <!-- Right-Side Quick Settings Flyout -->
+      <aside class="quick-settings" id="quick-settings" aria-label="Quick Settings"></aside>
+
+      <!-- Clock Calendar Flyout -->
+      <aside class="calendar-flyout" id="calendar-flyout" aria-label="Calendar"></aside>
+
+      <!-- Siri-Style Ashley AI Assistant Overlay -->
+      <aside class="ashley-overlay" id="ashley-overlay" data-state="idle" aria-label="Ashley AI Assistant"></aside>
+
+      <!-- Centered Bottom Taskbar -->
+      <footer class="taskbar" id="taskbar" aria-label="Taskbar"></footer>
+
+      <!-- Display Adjustments Overlays -->
+      <div class="nightlight-overlay" id="nightlight-overlay" aria-hidden="true"></div>
+      <div class="brightness-overlay" id="brightness-overlay" aria-hidden="true"></div>
+
+      <!-- Toast Notifications -->
+      <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    </main>
+
+    <!-- Pure Vanilla JS Modules (classic scripts: zero CORS issues over file://) -->
+    <script src="js/icons.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/contextMenu.js"></script>
+    <script src="js/windowManager.js"></script>
+
+    <!-- Built-in Apps -->
+    <script src="apps/explorer.js"></script>
+    <script src="apps/notepad.js"></script>
+    <script src="apps/settings.js"></script>
+    <script src="apps/ashley.js"></script>
+
+    <!-- Desktop Shell & Bootstrap -->
+    <script src="js/desktop.js"></script>
+    <script src="js/startMenu.js"></script>
+    <script src="js/taskbar.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

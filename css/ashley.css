@@ -1,0 +1,497 @@
+/* ==========================================================================
+   G-Nexus — Ashley AI (iOS Siri-Style Floating Voice Assistant & Orb)
+   ========================================================================== */
+
+/* ---- Luminous Animated Ashley Orb (Mini icon & Hero orb) ---- */
+.ashley-orb-mini {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, #00d4ff, #0088ff, #0038b8, #00b4ff, #00d4ff);
+  box-shadow: 0 0 12px rgba(0, 153, 255, 0.65), inset 0 0 6px rgba(255, 255, 255, 0.7);
+  animation: ashleyOrbSpin 7s linear infinite;
+}
+
+.ashley-orb-mini::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(0, 180, 255, 0.25) 60%, transparent);
+}
+
+.ashley-orb-large {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #00d4ff, #0088ff, #0038b8, #00b4ff, #00d4ff);
+  box-shadow: 0 0 24px rgba(0, 153, 255, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.72);
+}
+
+/* ---- Floating Siri-Style Glass Overlay ---- */
+.ashley-overlay {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--taskbar-height) + 16px);
+  width: min(460px, calc(100vw - 24px));
+  border-radius: 22px;
+  background: var(--acrylic-strong);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid var(--border-window);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  z-index: 6200;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-50%) translateY(20px) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 220ms var(--ease-fluent), opacity 190ms var(--ease-fluent);
+}
+
+.ashley-overlay.open {
+  transform: translateX(-50%) translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Subtle top Siri shimmer hairline */
+.ashley-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #0038b8, #0099ff, #00e0ff, #0088ff, #0038b8);
+  opacity: 0.9;
+}
+
+/* ---- Header with Living Orb ---- */
+.ashley-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 10px 18px;
+}
+
+.ashley-orb-stage {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ashley-orb-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #00d4ff, #0088ff, #0038b8, #00b4ff, #00d4ff);
+  opacity: 0.34;
+  filter: blur(11px);
+  transform: scale(0.92);
+  transition: opacity 200ms var(--ease-fluent), transform 200ms var(--ease-fluent);
+}
+
+.ashley-orb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #00e0ff, #0088ff, #0038b8, #00b4ff, #00e0ff);
+  box-shadow: 0 6px 24px rgba(0, 153, 255, 0.56), inset 0 0 12px rgba(255, 255, 255, 0.78);
+  animation: ashleyOrbSpin 8s linear infinite, ashleyOrbBreath 3.6s ease-in-out infinite;
+}
+
+.ashley-orb::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.22) 52%, transparent 72%);
+}
+
+.ashley-orb::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  opacity: 0;
+}
+
+/* Reactive States */
+.ashley-overlay[data-state="listening"] .ashley-orb-halo {
+  opacity: 0.68;
+  animation: ashleyPulseRing 1.3s ease-in-out infinite;
+}
+.ashley-overlay[data-state="listening"] .ashley-orb {
+  animation: ashleyOrbSpin 3s linear infinite, ashleyListenBounce 0.9s ease-in-out infinite;
+}
+.ashley-overlay[data-state="listening"] .ashley-orb::after {
+  opacity: 0.85;
+  animation: ashleyRipple 1.4s ease-out infinite;
+}
+
+.ashley-overlay[data-state="thinking"] .ashley-orb-halo {
+  opacity: 0.56;
+}
+.ashley-overlay[data-state="thinking"] .ashley-orb {
+  animation: ashleyOrbSpin 1.1s linear infinite;
+}
+
+.ashley-overlay[data-state="speaking"] .ashley-orb-halo {
+  opacity: 0.72;
+  animation: ashleyPulseRing 0.85s ease-in-out infinite;
+}
+.ashley-overlay[data-state="speaking"] .ashley-orb {
+  animation: ashleyOrbSpin 2.4s linear infinite, ashleySpeakWave 0.65s ease-in-out infinite;
+}
+
+@keyframes ashleyOrbSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ashleyOrbBreath {
+  0%, 100% { filter: saturate(1.1) brightness(1); }
+  50% { filter: saturate(1.3) brightness(1.08); }
+}
+
+@keyframes ashleyListenBounce {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 153, 255, 0.65), inset 0 0 12px rgba(255, 255, 255, 0.8); }
+  50% { box-shadow: 0 0 34px rgba(0, 224, 255, 0.82), inset 0 0 16px rgba(255, 255, 255, 0.94); }
+}
+
+@keyframes ashleySpeakWave {
+  0%, 100% { filter: saturate(1.15) brightness(1.04); }
+  50% { filter: saturate(1.45) brightness(1.16); }
+}
+
+@keyframes ashleyPulseRing {
+  0%, 100% { transform: scale(0.92); opacity: 0.45; }
+  50% { transform: scale(1.2); opacity: 0.78; }
+}
+
+@keyframes ashleyRipple {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.ashley-heading-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.ashley-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.ashley-status-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.ashley-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ashley-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.ashley-icon-btn:hover {
+  background: var(--hover-subtle);
+  color: var(--text-primary);
+}
+
+.ashley-icon-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ashley-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Spoken Stage / Conversation Area ---- */
+.ashley-stage {
+  padding: 6px 20px 14px;
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ashley-hero-reply {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  font-weight: 400;
+  user-select: text;
+}
+
+.ashley-transcript {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  user-select: text;
+}
+
+.ashley-error-text {
+  font-size: 12.5px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  padding: 8px 12px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.ashley-action-log {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.ashley-action-line {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ashley-action-line svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+/* Expanded Conversation History */
+.ashley-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 90%;
+  user-select: text;
+}
+
+.ashley-msg.user {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.ashley-msg.assistant {
+  align-self: flex-start;
+}
+
+.ashley-msg-bubble {
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ashley-msg.user .ashley-msg-bubble {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-bottom-right-radius: 5px;
+}
+
+.ashley-msg.assistant .ashley-msg-bubble {
+  background: var(--control-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-bottom-left-radius: 5px;
+}
+
+/* Quick Voice Prompt Suggestions */
+.ashley-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.ashley-suggestion-btn {
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: var(--control-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.ashley-suggestion-btn:hover {
+  background: var(--control-bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* ---- Input Bar ---- */
+.ashley-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--sidebar-bg);
+}
+
+.ashley-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.ashley-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--control-bg-hover);
+}
+
+.ashley-mic-btn,
+.ashley-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+
+.ashley-mic-btn {
+  background: var(--control-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.ashley-mic-btn:hover {
+  background: var(--control-bg-hover);
+}
+
+.ashley-mic-btn.listening {
+  background: linear-gradient(135deg, #00c2ff, #0066ff);
+  border-color: transparent;
+  color: #020814;
+}
+
+.ashley-send-btn {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.ashley-send-btn:hover {
+  background: var(--accent-hover);
+}
+
+.ashley-mic-btn:active,
+.ashley-send-btn:active {
+  transform: scale(0.92);
+}
+
+.ashley-mic-btn svg,
+.ashley-send-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Wake word row */
+.ashley-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 11px;
+  background: var(--sidebar-bg);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+.ashley-wake-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.ashley-wake-toggle:hover {
+  background: var(--hover-subtle);
+  color: var(--text-primary);
+}
+
+.ashley-wake-toggle.active {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---- Active Timer Floating Card (top-right corner) ---- */
+.ashley-timer-card {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--acrylic-strong);
+  backdrop-filter: var(--blur-acrylic);
+  -webkit-backdrop-filter: var(--blur-acrylic);
+  border: 1px solid var(--border-window);
+  box-shadow: var(--shadow-menu);
+  z-index: 6100;
+  animation: toastSlideIn 200ms var(--ease-fluent);
+}
+
+.ashley-timer-time {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.ashley-timer-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+/* Taskbar Orb Button Active Glow */
+#tb-app-ashley.active .ashley-orb-mini {
+  box-shadow: 0 0 16px rgba(0, 194, 255, 0.88), 0 0 8px rgba(0, 102, 255, 0.68);
+}
