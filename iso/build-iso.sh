@@ -37,6 +37,12 @@ rsync -a --delete \
   --exclude 'node_modules' \
   --exclude 'dist' \
   --exclude 'iso/work' \
+  --exclude 'chroot' \
+  --exclude 'cache' \
+  --exclude 'binary' \
+  --exclude 'bootstrap' \
+  --exclude 'source' \
+  --exclude '.build' \
   --exclude 'config' \
   "$ROOT_DIR/" "$INCLUDES_DIR/opt/gnexus/"
 
@@ -52,6 +58,11 @@ auditd
 bash-completion
 chromium
 calamares
+dbus-daemon
+dbus-user-session
+dbus-x11
+grub-efi-arm64-bin
+linux-image-arm64
 fonts-dejavu
 fonts-liberation
 live-config
@@ -117,15 +128,18 @@ lb config \
   --distribution bookworm \
   --architectures "$TARGET_ARCH" \
   --binary-images iso-hybrid \
+  --bootloader grub \
   --archive-areas "main contrib non-free non-free-firmware" \
   --security false \
-  --debian-installer live \
+  --firmware-chroot false \
+  --firmware-binary false \
+  --debian-installer false \
   --bootappend-live "boot=live components quiet splash username=gnexus hostname=gnexus" \
   --iso-application "G-Nexus" \
   --iso-publisher "G-Nexus Project" \
   --iso-volume "GNEXUS_LIVE" \
   --linux-flavours "$TARGET_ARCH" \
-  --linux-packages "linux-image-$TARGET_ARCH"
+  --linux-packages "none"
 
 lb build
 mkdir -p "$BUILD_DIR"
